@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #123D2B;
+  --color-emerald-brand: #27865B;
+  --color-cream: #F7F8F2;
+  --color-gold: #D9AE65;
+  --color-charcoal: #182521;
+  --font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F8F2;
+    color: #182521;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid #27865B;
+    outline-offset: 2px;
+  }
+}
+
+.botanical-surface {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(39, 134, 91, 0.06), transparent 40%),
+    radial-gradient(circle at 88% 85%, rgba(217, 174, 101, 0.08), transparent 36%);
+}
+
+.high-contrast-mode {
+  filter: contrast(1.12);
+}
+
+.large-text-mode {
+  font-size: 112.5%;
+}
+
+.theme-forest-dark {
+  background-color: #0F231B;
+  color: #F2F5EE;
+}
+
+.theme-forest-dark .surface-card {
+  background-color: #163227;
+  border-color: rgba(217, 174, 101, 0.22);
+  color: #F2F5EE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduce-motion-mode *,
+.reduce-motion-mode *::before,
+.reduce-motion-mode *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
