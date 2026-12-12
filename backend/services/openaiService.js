@@ -24,7 +24,7 @@ const STRICT_SCAN_SCHEMA = { ...SCAN_RESPONSE_JSON_SCHEMA, additionalProperties:
 
 const OUTPUT_LIMITS_INSTRUCTION = [
   'OUTPUT LIMITS (the response is rejected if violated):',
-  '- suspectedCondition must never be empty; for a healthy-looking flower write e.g. "No visible issue detected".',
+  '- suspectedCondition must never be empty; for a healthy-looking flower write "No visible issue detected"; if screeningStatus is uncertain or retake_needed write "Unable to assess from this photo".',
   '- analysisLimitations must be a full sentence of at least 10 characters.',
   '- Maximum items: observedSymptoms 8, possibleCauses 6, alternativeExplanations 6, immediateSafeActions 6, preventiveGuidance 6, followUpQuestions 5. Empty arrays are allowed.',
   '- Keep every list item under 300 characters.',
