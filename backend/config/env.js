@@ -16,7 +16,13 @@ const rawOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173,http://12
 const ephemeralDevJwtSecret = crypto.randomBytes(48).toString('hex');
 
 const rawOllamaKey = (process.env.OLLAMA_API_KEY || '').trim();
-const rawAiProvider = (process.env.AI_PROVIDER || (rawOllamaKey ? 'ollama-cloud' : 'auto')).trim().toLowerCase();
+const rawOpenAiKey = (process.env.OPENAI_API_KEY || '').trim();
+const rawAiProvider = (
+  process.env.AI_PROVIDER ||
+  (rawOllamaKey ? 'ollama-cloud' : rawOpenAiKey ? 'openai' : 'auto')
+)
+  .trim()
+  .toLowerCase();
 const rawOllamaBase = (process.env.OLLAMA_BASE_URL || '').trim().replace(/\/+$/, '');
 
 export const env = {
@@ -31,6 +37,9 @@ export const env = {
     (process.env.NODE_ENV === 'production' ? '' : ephemeralDevJwtSecret),
   JWT_CONFIGURED: Boolean((process.env.JWT_SECRET || '').trim()),
   AI_PROVIDER: rawAiProvider,
+  OPENAI_API_KEY: rawOpenAiKey,
+  OPENAI_MODEL: (process.env.OPENAI_MODEL || 'gpt-4o-mini').trim(),
+  OPENAI_BASE_URL: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').trim().replace(/\/+$/, ''),
   GEMINI_API_KEY: (process.env.GEMINI_API_KEY || '').trim(),
   GEMINI_MODEL: (process.env.GEMINI_MODEL || '').trim(),
   OLLAMA_API_KEY: rawOllamaKey,
@@ -57,6 +66,8 @@ export function getConfigurationFlags() {
     ollamaBaseUrl: env.OLLAMA_BASE_URL,
     ollamaVisionModel: env.OLLAMA_VISION_MODEL || env.OLLAMA_MODEL || null,
     ollamaChatModel: env.OLLAMA_CHAT_MODEL || env.OLLAMA_MODEL || null,
+    openai: Boolean(env.OPENAI_API_KEY),
+    openaiModel: env.OPENAI_MODEL,
     gemini: Boolean(env.GEMINI_API_KEY),
     geminiModel: env.GEMINI_MODEL || null,
     openWeather: Boolean(env.OPENWEATHER_API_KEY),

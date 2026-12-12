@@ -80,7 +80,7 @@ export async function getServiceStatus(req, res) {
               : 'JWT configured; requires MongoDB Atlas connection for user login',
         },
         gemini: {
-          name: 'AI Engine (Ollama Cloud / Gemini)',
+          name: 'AI Engine (OpenAI / Ollama Cloud / Gemini)',
           provider: aiStatus.provider,
           configured: aiStatus.configured,
           available: aiStatus.available,

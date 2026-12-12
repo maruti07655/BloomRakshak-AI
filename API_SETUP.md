@@ -23,7 +23,10 @@ Copy the placeholder templates before starting the servers:
 | `MONGODB_DIRECT_URI` | Optional | MongoDB Atlas standard driver string | Optional non-SRV `mongodb://` fallback if DNS blocks SRV |
 | `MONGODB_DB_NAME` | Optional | Database name | Defaults to `bloomrakshak` when omitted from URI path |
 | `JWT_SECRET` | Yes | Random 64-byte hex string | `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `AI_PROVIDER` | Yes | `ollama-cloud`, `gemini`, `ollama-local`, `auto` | Recommended: `ollama-cloud` (or `auto`) |
+| `AI_PROVIDER` | Yes | `openai`, `ollama-cloud`, `gemini`, `ollama-local`, `auto` | `openai` uses only OpenAI (scans, translation, assistant) |
+| `OPENAI_API_KEY` | For OpenAI | https://platform.openai.com/api-keys | Server-side only; needs billing credit on the OpenAI account |
+| `OPENAI_MODEL` | Optional | Any vision-capable chat model | Defaults to `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | Optional | OpenAI-compatible endpoint | Defaults to `https://api.openai.com/v1` |
 | `OLLAMA_API_KEY` | For Ollama Cloud | Ollama Account -> API Keys (`https://ollama.com`) | Kept strictly on the backend; requires active credits/plan for inference |
 | `OLLAMA_BASE_URL` | For Ollama Cloud | `https://ollama.com` | Uses `Authorization: Bearer <OLLAMA_API_KEY>` |
 | `OLLAMA_VISION_MODEL` | Optional | Verified vision cloud model (e.g. `gemma4:31b`) | Verified dynamically via `/api/show` (`vision` capability) |

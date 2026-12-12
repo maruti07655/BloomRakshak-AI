@@ -532,7 +532,7 @@
     "PROFILE_UPDATED": "Profile saved.",
     "PREFERENCES_UPDATED": "Preferences saved.",
     "SERVICE_DATABASE_UNAVAILABLE": "MongoDB Atlas is not configured or unreachable. Explore Demo remains fully active.",
-    "SERVICE_GEMINI_NOT_CONFIGURED": "Gemini API key is not configured on the backend. Add GEMINI_API_KEY in backend/.env.",
+    "SERVICE_GEMINI_NOT_CONFIGURED": "The AI provider is not configured on the backend. Set AI_PROVIDER and its API key (for example OPENAI_API_KEY) in backend/.env, then restart the backend.",
     "SERVICE_WEATHER_NOT_CONFIGURED": "OpenWeatherMap API key is not configured on the backend.",
     "SERVICE_GEOCODING_NOT_CONFIGURED": "Geocoding key is not configured.",
     "SERVICE_TIMEOUT": "The AI request timed out. Please retry.",

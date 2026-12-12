@@ -15,7 +15,8 @@ import {
   mapOllamaHttpError,
   analyzeFlowerImageWithOllama,
 } from '../services/ollamaService.js';
-import { getAiEngineStatus } from '../services/aiProviderService.js';
+import { getAiEngineStatus, analyzeFlowerImageWithAI } from '../services/aiProviderService.js';
+import { getOpenAiStatus } from '../services/openaiService.js';
 import { storeFlowerImage } from '../services/cloudinaryService.js';
 import { geminiStructuredScanSchema } from '../validators/scanValidators.js';
 
@@ -352,5 +353,104 @@ test('HTTP endpoints: health, status, demo workspace, unauthenticated guards, an
     assert.equal(notFoundRes.status, 404);
   } finally {
     await new Promise((r) => server.close(r));
+  }
+});
+
+test('Mocked OpenAI server verifies Bearer auth, strict JSON schema request, and Zod scan response', async () => {
+  const prev = {
+    key: env.OPENAI_API_KEY,
+    base: env.OPENAI_BASE_URL,
+    model: env.OPENAI_MODEL,
+    provider: env.AI_PROVIDER,
+  };
+  let capturedAuth = '';
+  let capturedBody = null;
+
+  const mockOpenAi = http.createServer((req, res) => {
+    capturedAuth = req.headers.authorization || '';
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      res.setHeader('Content-Type', 'application/json');
+      if (req.method === 'GET' && req.url.startsWith('/models/')) {
+        res.end(JSON.stringify({ id: 'gpt-4o-mini' }));
+        return;
+      }
+      if (req.method === 'POST' && req.url === '/chat/completions') {
+        capturedBody = JSON.parse(body || '{}');
+        res.end(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    imageQuality: 'clear',
+                    imageRelevance: 'flower_relevant',
+                    screeningStatus: 'suspected_issue',
+                    causalCategory: 'fungal',
+                    suspectedCondition: 'Suspected gray mold on tomato blossom',
+                    scientificNameIfKnown: 'Botrytis cinerea',
+                    observedSymptoms: ['Water-soaked petal margins'],
+                    possibleCauses: ['High nocturnal humidity'],
+                    alternativeExplanations: ['Cold injury'],
+                    uncertaintyLevel: 'moderate',
+                    estimatedVisibleSeverity: 'mild',
+                    weatherRiskContext: 'Moderate moisture pressure',
+                    immediateSafeActions: ['Improve airflow and remove wet debris'],
+                    preventiveGuidance: ['Water at soil level in the morning'],
+                    followUpQuestions: ['Did fog occur overnight?'],
+                    expertVerificationRecommended: true,
+                    analysisLimitations: 'Visual screening only; not a laboratory diagnosis.',
+                  }),
+                },
+              },
+            ],
+          })
+        );
+        return;
+      }
+      res.statusCode = 404;
+      res.end('{}');
+    });
+  });
+
+  await new Promise((resolve) => mockOpenAi.listen(0, '127.0.0.1', resolve));
+  const addr = mockOpenAi.address();
+
+  env.OPENAI_API_KEY = 'test-openai-placeholder';
+  env.OPENAI_BASE_URL = `http://127.0.0.1:${addr.port}`;
+  env.OPENAI_MODEL = 'gpt-4o-mini';
+  env.AI_PROVIDER = 'openai';
+
+  try {
+    const status = await getOpenAiStatus({ forceRefresh: true });
+    assert.equal(status.available, true);
+    assert.equal(capturedAuth, 'Bearer test-openai-placeholder');
+
+    const engine = await getAiEngineStatus({ forceRefresh: true });
+    assert.equal(engine.provider, 'OpenAI');
+    assert.equal(engine.status, 'operational');
+
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64'
+    );
+    const result = await analyzeFlowerImageWithAI({
+      buffer: png,
+      mimeType: 'image/png',
+      metadata: { crop: 'tomato', floweringStage: 'bloom', language: 'en' },
+    });
+    assert.equal(result.causalCategory, 'fungal');
+    assert.equal(result.modelIdentifier, 'openai:gpt-4o-mini');
+    assert.equal(capturedBody.response_format.type, 'json_schema');
+    assert.equal(capturedBody.response_format.json_schema.strict, true);
+    assert.equal(capturedBody.response_format.json_schema.schema.additionalProperties, false);
+    assert.equal(capturedBody.messages[1].content[1].type, 'image_url');
+  } finally {
+    env.OPENAI_API_KEY = prev.key;
+    env.OPENAI_BASE_URL = prev.base;
+    env.OPENAI_MODEL = prev.model;
+    env.AI_PROVIDER = prev.provider;
+    await new Promise((resolve) => mockOpenAi.close(resolve));
   }
 });

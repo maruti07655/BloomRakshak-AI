@@ -7,7 +7,7 @@ import { AppError } from '../utilities/AppError.js';
 import { MESSAGE_CODES } from '../utilities/messageCodes.js';
 import { sanitizeUntrustedText, wrapUntrustedField } from '../utilities/promptSafety.js';
 
-const LANGUAGE_LABELS = {
+export const LANGUAGE_LABELS = {
   en: 'English',
   hi: 'Hindi (हिन्दी, Devanagari script)',
   kn: 'Kannada (ಕನ್ನಡ)',
@@ -287,7 +287,7 @@ async function withTimeoutAndRetry(fn, { timeoutMs = 26000, maxRetries = 1, sign
   }
 }
 
-function buildScanSystemInstruction(language, cropConfig) {
+export function buildScanSystemInstruction(language, cropConfig) {
   const targetLang = LANGUAGE_LABELS[language] || LANGUAGE_LABELS.en;
   return [
     'You are BloomRakshak AI, a cautious agricultural visual screening assistant for horticultural flower health.',
@@ -470,7 +470,7 @@ export async function translateScanNarrative({ scan, targetLanguage }) {
   return JSON.parse(interaction.output_text);
 }
 
-function buildAssistantSystemInstruction(language, scanContextSummary = '') {
+export function buildAssistantSystemInstruction(language, scanContextSummary = '') {
   const targetLang = LANGUAGE_LABELS[language] || LANGUAGE_LABELS.en;
   return [
     'You are BloomRakshak AI Assistant, a friendly, calm, science-grounded horticultural advisor helping farmers protect flowering crops.',
